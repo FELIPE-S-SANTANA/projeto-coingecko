@@ -1,0 +1,5 @@
+name: projeto_cripto
+version: "1.0.0"
+config-version: 2
+profile: projeto_cripto
+model-paths: ["models"]

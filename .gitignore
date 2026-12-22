@@ -1,0 +1,14 @@
+# segredos
+.env
+
+# ambiente virtual
+.venv/
+
+# cache do Python
+__pycache__/
+*.pyc
+
+# arquivos gerados pelo dbt
+dbt/logs/
+dbt/target/
+dbt/dbt_packages/
