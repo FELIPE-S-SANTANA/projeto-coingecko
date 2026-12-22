@@ -12,3 +12,6 @@ __pycache__/
 dbt/logs/
 dbt/target/
 dbt/dbt_packages/
+
+# arquivos bronze teste local
+data/

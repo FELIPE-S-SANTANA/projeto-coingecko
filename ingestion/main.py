@@ -1,32 +1,65 @@
-import os, requests
+import json
+import time
+import uuid
+import client
+from client import fetch_markets
+from audit import registrar_execucao
+from datetime import datetime, timezone
+from pathlib import Path
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
-api_key = os.getenv("COINGECKO_API_KEY")
 
-COIN = 'bitcoin'
 
-url = 'https://api.coingecko.com/api/v3/coins/bitcoin/market_chart'
+BRONZE_DIR = Path(__file__).resolve().parents[1] / "data" / "bronze" / "coins_markets"
 
-params = {
-    "vs_currency": "usd",
-    "days": 365
-}
 
-# 2. A chave da CoinGecko vai no dicionário de headers
-headers = {
-    "accept": "application/json",
-    "x-cg-demo-api-key": api_key
-}
+def main():
+    batch_id = str(uuid.uuid4())
+    ingested_at = datetime.now(timezone.utc).isoformat()
+    inicio = time.monotonic()
 
-# 3. Faz a requisição passando url, headers e params
-try:
-    response = requests.get(url, headers=headers, params=params, timeout=10)
-    response.raise_for_status()
-    
-    dados = response.json()
-    print(dados)
+    try:
+        dados = fetch_markets(vs_currency="usd", per_page=250, page=1)
+    except Exception as e:
+        registrar_execucao({
+            "batch_id": batch_id,
+            "endpoint": "/coins/markets",
+            "status": "erro",
+            "registros": 0,
+            "tentativas": client.tentativas_ultima_chamada,
+            "duracao_s": round(time.monotonic() - inicio, 2),
+            "erro": str(e),
+        })
+        raise
 
-except requests.exceptions.RequestException as e:
-    print(f"Erro na requisição: {e}")
+    envelope = {
+        "batch_id": batch_id,
+        "ingested_at": ingested_at,
+        "endpoint": "/coins/markets",
+        "registros": len(dados),
+        "payload": dados,  # resposta crua da API, sem alterações
+    }
+
+    BRONZE_DIR.mkdir(parents=True, exist_ok=True)
+    nome = f"{ingested_at[:19].replace(':', '-')}_{batch_id}.json"
+    arquivo = BRONZE_DIR / nome
+    arquivo.write_text(json.dumps(envelope, ensure_ascii=False), encoding="utf-8")
+
+    registrar_execucao({
+        "batch_id": batch_id,
+        "endpoint": "/coins/markets",
+        "status": "sucesso",
+        "registros": len(dados),
+        "tentativas": client.tentativas_ultima_chamada,
+        "duracao_s": round(time.monotonic() - inicio, 2),
+        "arquivo": str(arquivo),
+    })
+
+    print(f"Batch {batch_id}: {len(dados)} registros gravados em {arquivo}")
+
+
+if __name__ == "__main__":
+    main()
