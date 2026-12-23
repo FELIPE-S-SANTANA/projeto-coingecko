@@ -27,6 +27,8 @@ def _get(path, params):
         response = requests.get(url, headers=get_headers(), params=params, timeout=10)
 
         if response.status_code == 429 or response.status_code >= 500:
+            if tentativa == MAX_RETRIES:
+                break
             espera = int(response.headers.get("Retry-After", 2 ** tentativa))
             print(f"HTTP {response.status_code}, tentativa {tentativa}/{MAX_RETRIES}, aguardando {espera}s")
             time.sleep(espera)
