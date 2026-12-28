@@ -1,0 +1,46 @@
+name: ingestao-coingecko
+
+on:
+  schedule:
+    - cron: "0 12 * * *"   # 09:00 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    env:
+      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependências
+        run: pip install requests python-dotenv databricks-sql-connector dbt-core dbt-databricks
+
+      - name: Ingestão bronze (CoinGecko)
+        run: python ingestion/main.py
+
+      - name: Carga na bronze (Databricks)
+        run: python ingestion/load_bronze.py
+
+      - name: Transformações dbt
+        working-directory: dbt
+        run: dbt build
+
+      - name: Guardar auditoria
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-${{ github.run_id }}
+          path: data/audit/
+          if-no-files-found: ignore
