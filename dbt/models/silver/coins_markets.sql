@@ -37,4 +37,5 @@ select
     to_timestamp(m.atl_date) as atl_date,
     to_timestamp(m.last_updated) as last_updated
 from moedas
+where to_timestamp(m.last_updated) >= ingested_at - INTERVAL 7 DAYS
 qualify row_number() over (partition by m.id, m.last_updated order by ingested_at desc) = 1

@@ -1,0 +1,16 @@
+[0m17:50:54.803684 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7f2ea7491370>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7f2ea96a31d0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7f2ea85c1ee0>]}
+
+
+============================== 17:50:54.811656 | 2d118935-6fd9-4f48-9d7e-cdb8fbf1cf8a ==============================
+[0m17:50:54.811656 [info ] [MainThread]: Running with dbt=1.12.8
+[0m17:50:54.813100 [debug] [MainThread]: running dbt with arguments {'warn_error': 'None', 'partial_parse': 'True', 'indirect_selection': 'eager', 'send_anonymous_usage_stats': 'True', 'maximum_seed_size_mib': '1', 'invocation_command': 'dbt build --select +coins_daily', 'static_parser': 'True', 'debug': 'False', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'log_path': 'logs', 'introspect': 'True', 'use_colors': 'True', 'target_path': 'None', 'printer_width': '80', 'quiet': 'False', 'profiles_dir': '/home/conta/.dbt', 'no_print': 'None', 'hints_enabled': 'True', 'log_cache_events': 'False', 'write_json': 'True', 'version_check': 'True', 'log_format': 'default', 'fail_fast': 'False', 'empty': 'False', 'use_experimental_parser': 'False', 'cache_selected_only': 'False'}
+[0m17:50:54.814134 [error] [MainThread]: [[31mERROR[0m]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path /home/conta/workspace/projeto_coingecko/dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m17:50:54.817174 [debug] [MainThread]: Resource report: {"command_name": "build", "command_success": false, "command_wall_clock_time": 0.14037485, "process_in_blocks": "56656", "process_kernel_time": 1.276741, "process_mem_max_rss": "106692", "process_out_blocks": "8", "process_user_time": 3.478786}
+[0m17:50:54.818372 [debug] [MainThread]: Command `dbt build` failed at 17:50:54.817936 after 0.14 seconds
+[0m17:50:54.819544 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7f2ea96a31d0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7f2ea7923800>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7f2ea85c1ee0>]}
+[0m17:50:54.820698 [debug] [MainThread]: Flushing usage events
+[0m17:50:55.471448 [debug] [MainThread]: An error was encountered while trying to flush usage events
