@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-e-testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependências
+        run: pip install ruff requests python-dotenv databricks-sql-connector
+
+      - name: Lint (erros do pyflakes)
+        run: ruff check --select F ingestion tests
+
+      - name: Testes do retry
+        run: python tests/test_retry.py
+
+  dbt-parse:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: placeholder.cloud.databricks.com
+      DATABRICKS_HTTP_PATH: /sql/1.0/warehouses/placeholder
+      DATABRICKS_TOKEN: placeholder
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dbt
+        run: pip install dbt-core dbt-databricks
+
+      - name: Validar o projeto dbt
+        working-directory: dbt
+        run: dbt parse
