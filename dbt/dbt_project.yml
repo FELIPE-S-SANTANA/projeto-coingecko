@@ -8,3 +8,6 @@ models:
   projeto_cripto:
     silver:
       +materialized: table
+    gold:
+      +materialized: table
+

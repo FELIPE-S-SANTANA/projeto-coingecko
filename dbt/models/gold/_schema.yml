@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: coins_daily
+    columns:
+      - name: coin_id
+        data_tests:
+          - not_null
+      - name: price_date
+        data_tests:
+          - not_null
